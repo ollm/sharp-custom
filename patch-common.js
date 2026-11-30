@@ -72,7 +72,7 @@ walk(ROOT, (file) => {
 			search: /t\.assert\.strictEqual\(locatorHash, 'e8750f0ab9'\);/g,
 			replace: "t.assert.strictEqual(locatorHash, 'ff68b5a9b3');",
 		},
-		
+		/*
 		{	// Replace version (Only for developing): sharp
 			search: /"0\.35\.5"/g,
 			replace: '"0.35.5-glib.3"',
@@ -81,7 +81,6 @@ walk(ROOT, (file) => {
 			search: /"1\.3\.4"/g,
 			replace: '"1.3.4-glib.3"',
 		},
-		/*
 		{	// Replace version (Only for developing): libvips
 			search: /8\.17\.3/g,
 			replace: '8.18.2',
@@ -93,8 +92,8 @@ walk(ROOT, (file) => {
 });
 
 // Rename docs file (Only for developing)
-const oldFilePath = path.join(ROOT, 'docs', 'src', 'content', 'docs', 'changelog', 'v0.35.5.md');
-const newFilePath = path.join(ROOT, 'docs', 'src', 'content', 'docs', 'changelog', 'v0.35.5-glib.3.md');
+// const oldFilePath = path.join(ROOT, 'docs', 'src', 'content', 'docs', 'changelog', 'v0.35.5.md');
+// const newFilePath = path.join(ROOT, 'docs', 'src', 'content', 'docs', 'changelog', 'v0.35.5-glib.3.md');
 
-fs.renameSync(oldFilePath, newFilePath);
-console.log(`Renamed: ${oldFilePath} -> ${newFilePath}`);
+// fs.renameSync(oldFilePath, newFilePath);
+// console.log(`Renamed: ${oldFilePath} -> ${newFilePath}`);
