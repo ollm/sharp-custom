@@ -175,28 +175,9 @@ jobs:
         if: contains(matrix.container, 'rockylinux')
         run: |
           # CUSTOM - START
-          dnf install -y gcc-toolset-14-gcc-c++ make git pkgconf-pkg-config python3.12 python3.12-pip fontconfig libffi-devel pcre2-devel xz zlib-devel
+          dnf install -y gcc-toolset-14-gcc-c++ make git pkgconf-pkg-config python3.12 fontconfig xz
           # CUSTOM - END
           echo "/opt/rh/gcc-toolset-14/root/usr/bin" >> $GITHUB_PATH
-      # CUSTOM - START
-      - name: System GLib (tests)
-        if: contains(matrix.container, 'rockylinux')
-        run: |
-          pip3.12 install meson ninja packaging
-          mkdir -p "$RUNNER_TEMP/python-shim"
-          ln -sf "$(command -v python3.12)" "$RUNNER_TEMP/python-shim/python3"
-          export PATH="$RUNNER_TEMP/python-shim:$PATH"
-          mkdir -p "$RUNNER_TEMP/glib"
-          curl --fail --location https://download.gnome.org/sources/glib/2.72/glib-2.72.0.tar.xz | tar xJ --strip-components=1 -C "$RUNNER_TEMP/glib"
-          cd "$RUNNER_TEMP/glib"
-          meson setup _build --default-library=shared --buildtype=release --prefix="$RUNNER_TEMP/system-glib" --libdir=lib \
-            --force-fallback-for=gvdb \
-            -Dnls=disabled -Dlibmount=disabled -Dsysprof=disabled -Dlibelf=disabled \
-            -Dtests=false -Dglib_assert=false -Dglib_checks=false -Dglib_debug=disabled
-          meson install -C _build
-          test -f "$RUNNER_TEMP/system-glib/lib/libglib-2.0.so.0"
-          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/system-glib/lib" >> "$GITHUB_ENV"
-      # CUSTOM - END
       - name: Dependencies (Linux musl)
         if: contains(matrix.container, 'alpine')
         run: apk add build-base git python3 fontconfig --update-cache
@@ -259,11 +240,14 @@ jobs:
         include:
           - container: node:20-alpine3.20
             nodejs_version_major: 20
+            platform: linuxmusl-arm64
           - container: node:22-alpine3.20
             nodejs_version_major: 22
             package: true
+            platform: linuxmusl-arm64
           - container: node:24-alpine3.22
             nodejs_version_major: 24
+            platform: linuxmusl-arm64
     steps:
       - name: Allow Linux musl containers on ARM64 runners # https://github.com/actions/runner/issues/801#issuecomment-2394425757
         shell: sh
@@ -367,13 +351,7 @@ jobs:
             CXXFLAGS: "${{ matrix.compiler_flags }}"
           run: |
             apt-get update
-            # CUSTOM - START
-            glib_package=libglib2.0-0t64
-            if ! apt-cache show "$glib_package" >/dev/null 2>&1; then
-              glib_package=libglib2.0-0
-            fi
-            apt-get install -y curl g++ git libatomic1 "$glib_package" make python3 xz-utils
-            # CUSTOM - END
+            apt-get install -y curl g++ git libatomic1 make python3 xz-utils
             mkdir /opt/nodejs
             curl --silent https://${{ matrix.nodejs_hostname }}/download/release/v${{ matrix.nodejs_version}}/node-v${{ matrix.nodejs_version}}-linux-${{ matrix.nodejs_arch }}.tar.xz | tar xJC /opt/nodejs --strip-components=1
             export PATH=$PATH:/opt/nodejs/bin
