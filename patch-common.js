@@ -43,6 +43,19 @@ function processFile(filePath, replacements)
 	}
 }
 
+function replaceExact(filePath, search, replacement, expectedCount)
+{
+	const absolutePath = path.join(ROOT, filePath);
+	const content = fs.readFileSync(absolutePath, 'utf8');
+	const count = content.split(search).length - 1;
+
+	if(count !== expectedCount)
+		throw new Error(`Expected ${expectedCount} occurrences of "${search}" in ${filePath}, found ${count}`);
+
+	fs.writeFileSync(absolutePath, content.replaceAll(search, replacement), 'utf8');
+	console.log(`Updated GLib calls in ${filePath}`);
+}
+
 walk(ROOT, (file) => {
 
 	const replace = file.endsWith('.json') || file.endsWith('.js') || file.endsWith('.cjs') || file.endsWith('.mjs') || file.endsWith('.gyp') || file.endsWith('.yml');
@@ -98,6 +111,22 @@ walk(ROOT, (file) => {
 	processFile(file, replacements);
 
 });
+
+if(process.argv[2]?.startsWith('linux'))
+{
+	replaceExact('src/common.cc', 'g_malloc(', 'vips_g_malloc(', 1);
+	replaceExact('src/common.cc', 'g_free(data);', 'vips_g_free(data);', 1);
+	replaceExact(
+		'src/common.cc',
+		'g_signal_connect(im, "eval", G_CALLBACK(VipsProgressCallBack), timeout);',
+		'vips_g_signal_connect_data(im, "eval", G_CALLBACK(VipsProgressCallBack), timeout,\n          nullptr, static_cast<GConnectFlags>(0));',
+		1,
+	);
+	replaceExact('src/metadata.cc', 'g_malloc(', 'vips_g_malloc(', 6);
+	replaceExact('src/metadata.cc', 'g_utf8_validate(', 'vips_g_utf8_validate(', 1);
+	replaceExact('src/pipeline.cc', 'g_free(inputProfile.first);', 'vips_g_free(inputProfile.first);', 1);
+	replaceExact('src/sharp.cc', 'g_log_set_handler(', 'vips_g_log_set_handler(', 1);
+}
 
 // Rename docs file (Only for developing)
 // const oldFilePath = path.join(ROOT, 'docs', 'src', 'content', 'docs', 'changelog', 'v0.35.5.md');
