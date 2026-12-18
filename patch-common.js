@@ -117,7 +117,7 @@ if(process.argv[2]?.startsWith('linux'))
 	replaceExact(
 		'src/common.h',
 		'#include <vips/vips8>',
-		'#include <vips/vips8>\n#include <vips/glib_wrapper.h>',
+		'#include <vips/glib_wrapper.h>\n#define g_object_ref vips_g_object_ref\n#define g_object_unref vips_g_object_unref\n#define g_value_unset vips_g_value_unset\n#include <vips/vips8>\n#undef g_value_unset\n#undef g_object_unref\n#undef g_object_ref',
 		1,
 	);
 	replaceExact('src/common.cc', 'g_malloc(', 'vips_g_malloc(', 1);
