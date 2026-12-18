@@ -93,15 +93,15 @@ walk(ROOT, (file) => {
 			search: /t\.assert\.strictEqual\(locatorHash, 'e8750f0ab9'\);/g,
 			replace: "t.assert.strictEqual(locatorHash, 'ff68b5a9b3');",
 		},
-		/*
 		{	// Replace version (Only for developing): sharp
-			search: /"0\.35\.5"/g,
-			replace: '"0.35.5-glib.3"',
+			search: /"0\.35\.6"/g,
+			replace: '"0.35.6-glib.1"',
 		},
 		{	// Replace version (Only for developing): sharp-libvips
-			search: /"1\.3\.4"/g,
-			replace: '"1.3.4-glib.3"',
+			search: /"1\.3\.5"/g,
+			replace: '"1.3.5-glib.1"',
 		},
+		/*
 		{	// Replace version (Only for developing): libvips
 			search: /8\.17\.3/g,
 			replace: '8.18.2',
