@@ -105,7 +105,7 @@ walk(ROOT, (file) => {
 		},
 		{	// Replace version (Only for developing): sharp
 			search: /"0\.35\.6"/g,
-			replace: '"0.35.6-glib.1"',
+			replace: '"0.35.6-glib.2"',
 		},
 		{	// Replace version (Only for developing): sharp-libvips
 			search: /"1\.3\.5"/g,
@@ -158,8 +158,8 @@ if(process.argv[2]?.startsWith('linux'))
 }
 
 // Rename docs file (Only for developing)
-// const oldFilePath = path.join(ROOT, 'docs', 'src', 'content', 'docs', 'changelog', 'v0.35.5.md');
-// const newFilePath = path.join(ROOT, 'docs', 'src', 'content', 'docs', 'changelog', 'v0.35.5-glib.3.md');
+const oldFilePath = path.join(ROOT, 'docs', 'src', 'content', 'docs', 'changelog', 'v0.35.6.md');
+const newFilePath = path.join(ROOT, 'docs', 'src', 'content', 'docs', 'changelog', 'v0.35.6-glib.2.md');
 
-// fs.renameSync(oldFilePath, newFilePath);
-// console.log(`Renamed: ${oldFilePath} -> ${newFilePath}`);
+ fs.renameSync(oldFilePath, newFilePath);
+console.log(`Renamed: ${oldFilePath} -> ${newFilePath}`);
