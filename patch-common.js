@@ -90,8 +90,8 @@ walk(ROOT, (file) => {
 			replace: 'branchCoverage: 99',
 		},
 		{	// Update expected Yarn locator hash after renaming @img packages
-			search: /t\.assert\.strictEqual\(locatorHash, 'e8750f0ab9'\);/g,
-			replace: "t.assert.strictEqual(locatorHash, 'ff68b5a9b3');",
+			search: /t\.assert\.strictEqual\(locatorHash, 'adc768d01b'\);/g,
+			replace: "t.assert.strictEqual(locatorHash, '417dd08e8f');",
 		},
 		{	// Replace version (Only for developing): sharp
 			search: /"0\.35\.6"/g,
@@ -114,6 +114,12 @@ walk(ROOT, (file) => {
 
 if(process.argv[2]?.startsWith('linux'))
 {
+	replaceExact(
+		'src/common.h',
+		'#include <vips/vips8>',
+		'#include <vips/vips8>\n#include <vips/glib_wrapper.h>',
+		1,
+	);
 	replaceExact('src/common.cc', 'g_malloc(', 'vips_g_malloc(', 1);
 	replaceExact('src/common.cc', 'g_free(data);', 'vips_g_free(data);', 1);
 	replaceExact(
