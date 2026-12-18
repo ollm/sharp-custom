@@ -56,6 +56,16 @@ function replaceExact(filePath, search, replacement, expectedCount)
 	console.log(`Updated GLib calls in ${filePath}`);
 }
 
+function redirectVipsInlineGlCalls(filePath)
+{
+	replaceExact(
+		filePath,
+		'#include <vips/vips8>',
+		'#include <vips/glib_wrapper.h>\n#define g_object_ref vips_g_object_ref\n#define g_object_unref vips_g_object_unref\n#define g_value_unset vips_g_value_unset\n#include <vips/vips8>\n#undef g_value_unset\n#undef g_object_unref\n#undef g_object_ref',
+		1,
+	);
+}
+
 walk(ROOT, (file) => {
 
 	const replace = file.endsWith('.json') || file.endsWith('.js') || file.endsWith('.cjs') || file.endsWith('.mjs') || file.endsWith('.gyp') || file.endsWith('.yml');
@@ -114,12 +124,25 @@ walk(ROOT, (file) => {
 
 if(process.argv[2]?.startsWith('linux'))
 {
-	replaceExact(
+	// Redirect GLib calls in libvips inline headers before any TU includes vips8.
+	const files = [
 		'src/common.h',
-		'#include <vips/vips8>',
-		'#include <vips/glib_wrapper.h>\n#define g_object_ref vips_g_object_ref\n#define g_object_unref vips_g_object_unref\n#define g_value_unset vips_g_value_unset\n#include <vips/vips8>\n#undef g_value_unset\n#undef g_object_unref\n#undef g_object_ref',
-		1,
-	);
+		'src/common.cc',
+		'src/metadata.cc',
+		'src/operations.cc',
+		'src/operations.h',
+		'src/pipeline.cc',
+		'src/pipeline.h',
+		'src/sharp.cc',
+		'src/stats.cc',
+		'src/utilities.cc',
+	];
+
+	for(const file of files)
+	{
+		redirectVipsInlineGlCalls(file);
+	}
+
 	replaceExact('src/common.cc', 'g_malloc(', 'vips_g_malloc(', 1);
 	replaceExact('src/common.cc', 'g_free(data);', 'vips_g_free(data);', 1);
 	replaceExact(
